@@ -1,28 +1,23 @@
 # AudioPulse Play — Architecture
 
-مشروع Android TV Native خفيف لـAndroid 9–14، يستخدم XML Views حتى يبقى مناسبًا للريموت وذاكرة الجهاز.
+المشروع Android TV Native يعمل كطبقة Overlay شفافة فوق صورة مشغل القنوات. هذا يطابق نموذج AudioPulse Enigma2: القناة تبقى مرئية في الخلفية، والبطاقات تظهر فوقها مع التحكم بالريموت.
 
 ## الطبقات
 
-- `MainActivity`: لوحة RTL، حوارات اختيار مسار DVB ورابط IP Audio وVideo Delay.
-- `ui/ThemeCatalog`: أربع ثيمات accent/background قابلة للتبديل.
-- `audio/AudioSyncEngine`: normalized cross-correlation على نوافذ PCM وحساب offset بالمللي ثانية والثقة.
-- `play/PlayDvbBridge`: جسر آمن يحاول عقد Play الأصلي ويعود إلى fallback عند غياب مكتبات vendor.
-- `com/tec/tvservice/TVDeviceImpl`: سطح توافق بأسماء JNI التي سجلتها مكتبة DTVPlayer.
-- `data` مستقبلًا: مزود النتائج، تخزين إعدادات القناة، وشعارات الفرق.
+`MainActivity` يدير الـOverlay الشفاف والتبويبات الأربع. صفحة المزامنة تستخدم `card_panel` وزر المزامنة، صفحة المصادر تستخدم `card_list` ومزودي FOX/ANIS، صفحة المباريات تستخدم بطاقات `card_main` وأصول القنوات والفرق، وصفحة الإعدادات تستخدم `card_setup`.
 
-## خريطة DTVPlayer المستخرجة
+`drawable-nodpi` يحتوي أصول FHD الأصلية من IPK، بما فيها 2304 PNG. `ThemeCatalog` يربط تسع خلفيات IPK بستة ألوان accent ويبدل صورة البطاقة وأزرار التبويب والمزامنة معًا.
 
-- بيانات القناة: `aud_pids`, `aud_fmts`, `aud_langs`, `aud_types`, `aud_track`, `current_aud`, `aud_exten`.
-- اختيار الصوت الرسمي: `native_switch_dtv_audio` / `AM_AV_SwitchTSAudio`.
-- وضع الصوت: `native_set_dtv_audio_mode` / `AM_AV_SetAudioMode`.
-- IP Audio: `setIpAudioParam`, `AmIpAudio`, `mIpAudioTimeShiftParam`, وواجهات server/user/TS delay.
-- Video Delay: `native_video_delay_ms`, `native_video_delay_close` / `AM_AV_VideoDelayMS`, والوحدة الداخلية milliseconds.
+`AudioSyncEngine` يحسب فرق PCM والثقة. `PlayDvbBridge` يعزل عقد Play الأصلي. `MediaPlayer` يشغل IP Audio بعد إدخال توكن ورابط مزود صالح. لاحقًا يمكن استبداله بمحرك AudioTrack/ExoPlayer إذا احتجنا Buffer وTimeshift أدق.
 
-## حدود الربط
+## الوظائف المنقولة
 
-`libjnitvmboxdevice.so` تسجل واجهات كثيرة على `TVDeviceImpl` وتحتاج تبعيات vendor مثل `libam_mw`, `libporting`, `libam_adp_fend` ومكتبات نظام Play. لذلك لا يجوز افتراض أن نسخ ملف SO وحده يجعل التحكم يعمل. الربط النهائي يحتاج اختبارًا على Firmware Play أو SDK/صلاحية system signing. الجسر الحالي يحاول التحميل تلقائيًا ويمنع crash عند عدم توفر العقد.
+تشمل الواجهة اختيار الصوت الرسمي، مصادر IP Audio، تشغيل التعليق، ضبط فرق الصورة/الصوت، Video Delay، التبويبات، الثيمات، الشفافية، إعدادات Dock، جدول مباريات اليوم، القنوات الناقلة، الشعارات، ومكان التذكيرات والفرق المفضلة.
 
-## الواجهة
+## مصادر البيانات
 
-اللوحة تحتوي بطاقات الصوت الرسمي وIP Audio وVideo Delay، نتيجة التطابق، قائمة مباريات ونتائج، شاشة إعدادات المصدر، وتبديل الثيمات. يمكن إضافة API النتائج والشعارات دون تغيير طبقة الصوت.
+مصدر مزودي الصوت مأخوذ من `providers.json` داخل IPK. مصدر جدول المباريات في الإضافة الأصلية هو `https://www.yallakora.com/match-center?date=MM/DD/YYYY`، وتوجد طبقة `MatchRepository` مع تحميل داخل Thread وزر تحديث. الـParser يقرأ الفريقين والنتيجة والقناة والحالة والوقت وروابط الشعارات، مع رسالة واضحة عند عدم وجود نتائج.
+
+## حدود Play
+
+`libjnitvmboxdevice.so` يسجل واجهات كثيرة على `com.tec.tvservice.TVDeviceImpl` ويحتاج `libam_mw` و`libporting` ومكتبات نظام Play. لا يمكن تأكيد التحكم في PMT Audio PID أو Video Delay أو mute/timeshift إلا بعد تثبيت APK على جهاز Play بصلاحية vendor أو SDK مناسب. `setIpAudioParam` وقراءة PMT ليسا ضمن سطح التوافق الحالي، لذلك لا يُدّعى تطبيق Audio Delay تلقائيًا قبل توفر العقد الحقيقي.

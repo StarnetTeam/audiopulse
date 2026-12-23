@@ -1,0 +1,45 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/overlayRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@android:color/transparent" android:layoutDirection="rtl">
+    <ImageView android:id="@+id/mainCard" android:layout_gravity="center" android:src="@drawable/card_main_charcoal_plain" android:scaleType="fitCenter" android:adjustViewBounds="true" android:layout_width="match_parent" android:layout_marginStart="70dp" android:layout_marginEnd="70dp" android:layout_height="wrap_content" android:contentDescription="AudioPulse card"/>
+    <LinearLayout android:id="@+id/cardContent" android:orientation="vertical" android:layout_gravity="center" android:padding="26dp" android:layout_width="match_parent" android:layout_marginStart="110dp" android:layout_marginEnd="110dp" android:layout_height="wrap_content">
+        <LinearLayout android:gravity="center_vertical" android:layout_width="match_parent" android:layout_height="60dp">
+            <ImageView android:src="@drawable/pv_generic" android:layout_width="46dp" android:layout_height="46dp" android:scaleType="fitCenter"/>
+            <TextView android:text="AudioPulse  •  نبض الصوت" android:textColor="#F4F4F6" android:textSize="25sp" android:textStyle="bold" android:layout_marginStart="14dp" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"/>
+            <TextView android:id="@+id/status" android:text="DVB جاهز" android:textColor="#62DE62" android:textSize="14sp" android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/tabs" android:gravity="center" android:layout_width="match_parent" android:layout_height="62dp">
+            <ImageButton android:id="@+id/tabSync" android:src="@drawable/tab_sync_on_green" android:background="@android:color/transparent" android:contentDescription="المزامنة" android:focusable="true" android:layout_width="110dp" android:layout_height="52dp"/>
+            <ImageButton android:id="@+id/tabMic" android:src="@drawable/tab_mic_off" android:background="@android:color/transparent" android:contentDescription="مصادر التعليق" android:focusable="true" android:layout_width="110dp" android:layout_height="52dp"/>
+            <ImageButton android:id="@+id/tabMoments" android:src="@drawable/tab_moments_off" android:background="@android:color/transparent" android:contentDescription="المباريات" android:focusable="true" android:layout_width="110dp" android:layout_height="52dp"/>
+            <ImageButton android:id="@+id/tabGear" android:src="@drawable/tab_gear_off" android:background="@android:color/transparent" android:contentDescription="الإعدادات" android:focusable="true" android:layout_width="110dp" android:layout_height="52dp"/>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/pageHost" android:layout_width="match_parent" android:layout_height="wrap_content">
+            <LinearLayout android:id="@+id/syncPage" android:orientation="vertical" android:padding="20dp" android:background="@drawable/card_panel_charcoal_plain" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:text="مزامنة الصوت مع الصورة" android:textColor="#F4F4F6" android:textSize="22sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:id="@+id/matchStatus" android:text="اختر مصدر التعليق ثم اضغط مزامنة تلقائية" android:textColor="#B9BEC8" android:textSize="16sp" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <LinearLayout android:orientation="horizontal" android:layout_marginTop="16dp" android:layout_width="match_parent" android:layout_height="wrap_content"><TextView android:text="الصورة" android:textColor="#B9BEC8" android:textSize="15sp" android:layout_weight="1" android:layout_width="0dp" android:layout_height="wrap_content"/><TextView android:id="@+id/pictureDelay" android:text="0.0 s" android:textColor="#F4F4F6" android:textSize="22sp" android:layout_width="150dp" android:layout_height="wrap_content"/><TextView android:text="التعليق" android:textColor="#B9BEC8" android:textSize="15sp" android:layout_weight="1" android:gravity="end" android:layout_width="0dp" android:layout_height="wrap_content"/><TextView android:id="@+id/audioDelay" android:text="0.0 s" android:textColor="#F4F4F6" android:textSize="22sp" android:layout_width="150dp" android:layout_height="wrap_content"/></LinearLayout>
+                <Button android:id="@+id/syncButton" android:text="مزامنة تلقائية" android:textSize="18sp" android:background="@drawable/btn_sync_idle_green_ar" android:layout_gravity="center" android:layout_marginTop="18dp" android:layout_width="232dp" android:layout_height="52dp"/>
+                <TextView android:id="@+id/result" android:text="بانتظار الصوت الرسمي وIP Audio" android:textColor="#DCE3EA" android:textSize="16sp" android:gravity="center" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/sourcePage" android:visibility="gone" android:orientation="vertical" android:padding="20dp" android:background="@drawable/card_list_charcoal_plain" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:text="مصادر التعليق الصوتي" android:textColor="#F4F4F6" android:textSize="22sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:text="مزودو IP Audio" android:textColor="#62DEDE" android:textSize="17sp" android:layout_marginTop="12dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <Button android:id="@+id/foxButton" android:text="فوكس FM  •  FOX  •  توكن وقنوات متعددة" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <Button android:id="@+id/anisButton" android:text="أنيس FM  •  ANIS  •  رياضة وMax وShahid" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <Button android:id="@+id/audioButton" android:text="اختيار مسار DVB الرسمي" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <TextView android:id="@+id/ipValue" android:text="لم يتم تفعيل مصدر بعد" android:textColor="#B9BEC8" android:textSize="15sp" android:layout_marginTop="8dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/matchesPage" android:visibility="gone" android:orientation="vertical" android:padding="20dp" android:background="@drawable/card_main_charcoal_plain" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:text="مباريات اليوم والقنوات الناقلة" android:textColor="#F4F4F6" android:textSize="22sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <TextView android:id="@+id/matches" android:text="جاري تحميل جدول المباريات…" android:textColor="#E4EAF0" android:textSize="17sp" android:lineSpacingExtra="8dp" android:layout_marginTop="14dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <Button android:id="@+id/refreshMatches" android:text="تحديث المباريات" android:layout_width="match_parent" android:layout_height="52dp"/>
+            </LinearLayout>
+            <LinearLayout android:id="@+id/settingsPage" android:visibility="gone" android:orientation="vertical" android:padding="20dp" android:background="@drawable/card_setup_charcoal_plain" android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:text="AudioPulse Setup" android:textColor="#F4F4F6" android:textSize="22sp" android:textStyle="bold" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <Button android:id="@+id/themeButton" android:text="تغيير الثيم والشفافية" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <Button android:id="@+id/delayButton" android:text="ضبط تأخير الصورة يدويًا" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <Button android:id="@+id/settingsButton" android:text="كل إعدادات AudioPulse" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <TextView android:text="Dock: نافذة فوق القناة  •  وضعيات: جانبية / شريط سفلي  •  شفافية: 100 / 85 / 70 / 55 / 40%" android:textColor="#B9BEC8" android:textSize="14sp" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+</FrameLayout>
