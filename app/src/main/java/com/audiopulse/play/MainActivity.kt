@@ -1,10 +1,14 @@
 package com.audiopulse.play
 
 import android.content.DialogInterface
+import android.content.Intent
 import android.graphics.Color
 import android.media.AudioAttributes
 import android.media.MediaPlayer
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
+import android.view.KeyEvent
 import android.view.View
 import android.widget.*
 import androidx.appcompat.app.AlertDialog
@@ -16,6 +20,12 @@ import com.audiopulse.play.ui.PulseTheme
 import com.audiopulse.play.ui.ThemeCatalog
 
 class MainActivity : AppCompatActivity() {
+    companion object {
+        const val PREFS = "audiopulse_preferences"
+        const val OPEN_KEY_CODE = "open_key_code"
+        const val SHOW_OVERLAY = "show_overlay"
+    }
+
     private val bridge = PlayDvbBridge()
     private val sync = AudioSyncEngine()
     private val matchRepository = MatchRepository()
@@ -51,7 +61,29 @@ class MainActivity : AppCompatActivity() {
         findViewById<Button>(R.id.themeButton).setOnClickListener { cycleTheme() }
         findViewById<Button>(R.id.delayButton).setOnClickListener { editVideoDelay() }
         findViewById<Button>(R.id.settingsButton).setOnClickListener { showAllSettings() }
+        findViewById<Button>(R.id.keyButton).setOnClickListener { chooseOpenKey() }
+        findViewById<Button>(R.id.permissionButton).setOnClickListener { openOverlayPermissions() }
+        updateKeyButton()
         applyTheme(ThemeCatalog.all[themeIndex])
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent?.getBooleanExtra(SHOW_OVERLAY, false) == true) {
+            window.decorView.visibility = View.VISIBLE
+            if (::root.isInitialized) root.visibility = View.VISIBLE
+        }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (keyCaptureMode && event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            keyCaptureMode = false
+            getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(OPEN_KEY_CODE, event.keyCode).apply()
+            updateKeyButton()
+            result.text = "تم حفظ مفتاح الفتح: ${KeyEvent.keyCodeToString(event.keyCode)}\nاستخدمه بالضغط المطول."
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     private fun showPage(id: Int, tab: String) {
@@ -142,6 +174,29 @@ class MainActivity : AppCompatActivity() {
         AlertDialog.Builder(this).setTitle("كل إعدادات AudioPulse").setMessage("التخطيط: Drawer أو Bar\nالشفافية: 100 / 85 / 70 / 55 / 40%\nالتشغيل التلقائي وDrift Guard\nإشعارات الأهداف والصافرة النهائية\nالفرق المفضلة والتذكيرات\nمزودو FOX وANIS وتوكناتهم\nاختيار أيقونة البطاقة ومصدر الصوت").setPositiveButton("إغلاق", null).show()
     }
 
+    private var keyCaptureMode = false
+
+    private fun chooseOpenKey() {
+        keyCaptureMode = true
+        result.text = "اضغط الآن المفتاح الذي تريد تخصيصه…\nسيتم حفظ أول مفتاح يصل، ثم افتح البطاقة بالضغط المطول عليه."
+        status.text = "بانتظار مفتاح الفتح"
+    }
+
+    private fun updateKeyButton() {
+        val code = getSharedPreferences(PREFS, MODE_PRIVATE).getInt(OPEN_KEY_CODE, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+        findViewById<Button>(R.id.keyButton).text = "مفتاح الفتح: ${KeyEvent.keyCodeToString(code)} • ضغط مطول"
+    }
+
+    private fun openOverlayPermissions() {
+        val overlayIntent = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName"))
+        val accessibilityIntent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+        AlertDialog.Builder(this).setTitle("صلاحيات AudioPulse Play")
+            .setMessage("فعّل السماح بالظهور فوق التطبيقات، ثم فعّل خدمة AudioPulse Play من خدمات إمكانية الوصول حتى يعمل مفتاح الفتح فوق DTVPlayer.")
+            .setPositiveButton("Overlay") { _, _ -> runCatching { startActivity(overlayIntent) } }
+            .setNeutralButton("Accessibility") { _, _ -> startActivity(accessibilityIntent) }
+            .setNegativeButton("لاحقًا", null).show()
+    }
+
     private fun loadMatches() {
         matches.text = "جاري تحميل مباريات اليوم والقنوات الناقلة…"
         Thread {
@@ -149,6 +204,11 @@ class MainActivity : AppCompatActivity() {
                 .getOrElse { "تعذر تحميل جدول المباريات: ${it.message ?: "مصدر النتائج غير متاح"}" }
             runOnUiThread { matches.text = text }
         }.start()
+    }
+
+    override fun onBackPressed() {
+        // Closing the card must not stop DTVPlayer or the selected IP Audio source.
+        finishAndRemoveTask()
     }
 
     override fun onDestroy() { player?.release(); player = null; super.onDestroy() }

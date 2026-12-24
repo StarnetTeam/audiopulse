@@ -38,7 +38,9 @@
                 <Button android:id="@+id/themeButton" android:text="تغيير الثيم والشفافية" android:layout_width="match_parent" android:layout_height="52dp"/>
                 <Button android:id="@+id/delayButton" android:text="ضبط تأخير الصورة يدويًا" android:layout_width="match_parent" android:layout_height="52dp"/>
                 <Button android:id="@+id/settingsButton" android:text="كل إعدادات AudioPulse" android:layout_width="match_parent" android:layout_height="52dp"/>
-                <TextView android:text="Dock: نافذة فوق القناة  •  وضعيات: جانبية / شريط سفلي  •  شفافية: 100 / 85 / 70 / 55 / 40%" android:textColor="#B9BEC8" android:textSize="14sp" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
+                <Button android:id="@+id/keyButton" android:text="تخصيص مفتاح فتح الـOverlay — ضغط مطول" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <Button android:id="@+id/permissionButton" android:text="تفعيل صلاحيات Overlay ومفتاح النظام" android:layout_width="match_parent" android:layout_height="52dp"/>
+                <TextView android:text="Dock: نافذة فوق القناة  •  وضعيات: جانبية / شريط سفلي  •  شفافية: 100 / 85 / 70 / 55 / 40%  •  الرجوع يغلق البطاقة وتظل القناة الأصلية تعمل" android:textColor="#B9BEC8" android:textSize="14sp" android:layout_marginTop="10dp" android:layout_width="match_parent" android:layout_height="wrap_content"/>
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
